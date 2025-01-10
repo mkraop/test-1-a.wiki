@@ -1,4 +1,4 @@
-# Introduction to Mule 4: Error Handlers
+****# Introduction to Mule 4: Error Handlers
 
 In Mule 4, error handling is no longer limited to a Java exception handling process that requires you to check the source code or force an error in order to understand what happened. Though Java "Throwable" errors and exceptions are still available
 
@@ -10,18 +10,18 @@ Execution failures are represented with Mule errors that have the following comp
 
     A description of the problem.
 
-    A 'type' that is used to characterize the problem.
+    A **type** that is used to characterize the problem.
 
-    A 'cause', the underlying Java Throwable that resulted in the failure.
+    A '**cause**', the underlying Java Throwable that resulted in the failure.
 
-    An "optional" 'Error Message', which is used to include a proper 'Mule Message regarding the problem'.
+    An "_optional_" '**Error Message**', which is used to include a proper 'Mule Message regarding the problem'.
 
 For example, when an HTTP request fails with a 401 status code, a Mule error provides the following information:
 
-Description: HTTP GET on resource ‘http://localhost:36682/testPath’ failed: unauthorized (401)
-Type: HTTP:UNAUTHORIZED
-Cause: a ResponseValidatorTypedException instance
-Error Message:  { "message" : "Could not authorize the user." }
+**Description**: HTTP GET on resource ‘http://localhost:36682/testPath’ failed: unauthorized (401)
+**Type**: HTTP:UNAUTHORIZED
+**Cause**: a ResponseValidatorTypedException instance
+**Error Message**:  { "message" : "Could not authorize the user." }
 
 ## Error Types:
 
