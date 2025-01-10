@@ -14,7 +14,7 @@ Execution failures are represented with Mule errors that have the following comp
 
     A 'cause', the underlying Java Throwable that resulted in the failure.
 
-    An 'optional error message', which is used to include a proper 'Mule Message regarding the problem'.
+    An "optional" 'Error Message', which is used to include a proper 'Mule Message regarding the problem'.
 
 For example, when an HTTP request fails with a 401 status code, a Mule error provides the following information:
 
@@ -22,3 +22,13 @@ Description: HTTP GET on resource ‘http://localhost:36682/testPath’ failed: 
 Type: HTTP:UNAUTHORIZED
 Cause: a ResponseValidatorTypedException instance
 Error Message:  { "message" : "Could not authorize the user." }
+
+Error Types:
+
+In the example above, the error type is HTTP:UNAUTHORIZED, not simply UNAUTHORIZED. 
+Error types consist of both a "namespace" and "an identifier", allowing you to distinguish the types according to their domain 
+For example, HTTP:NOT_FOUND and FILE:NOT_FOUND. 
+While connectors define their own namespace, 
+Core runtime errors have an implicit one: MULE:EXPRESSION and EXPRESSION are interpreted as one.
+
+![error-hierarchy](https://github.com/user-attachments/assets/c437f8e7-3ca8-42a9-87ff-ac623563cce0)
