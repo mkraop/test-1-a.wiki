@@ -10,11 +10,11 @@ Execution failures are represented with Mule errors that have the following comp
 
     A description of the problem.
 
-    A **type** that is used to characterize the problem.
+    A "type" that is used to characterize the problem.
 
-    A '**cause**', the underlying Java Throwable that resulted in the failure.
+    A "cause", the underlying Java Throwable that resulted in the failure.
 
-    An "_optional_" '**Error Message**', which is used to include a proper 'Mule Message regarding the problem'.
+    An 'optional' "Error Message", which is used to include a proper 'Mule Message regarding the problem'.
 
 For example, when an HTTP request fails with a 401 status code, a Mule error provides the following information:
 
