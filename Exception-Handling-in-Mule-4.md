@@ -34,3 +34,4 @@ Core runtime errors have an implicit one: MULE:EXPRESSION and EXPRESSION are int
 
 ![image](https://github.com/user-attachments/assets/c1bb6b5b-cb62-4aba-97a9-fa2605e0a10e)
 
+![](https://docs.mulesoft.com/mule-runtime/latest/_images/error-hierarchy.png)
