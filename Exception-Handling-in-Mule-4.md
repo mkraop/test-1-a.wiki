@@ -31,7 +31,4 @@ For example, HTTP:NOT_FOUND and FILE:NOT_FOUND.
 While connectors define their own namespace, 
 Core runtime errors have an implicit one: MULE:EXPRESSION and EXPRESSION are interpreted as one.
 
-
-![image](https://github.com/user-attachments/assets/c1bb6b5b-cb62-4aba-97a9-fa2605e0a10e)
-
 ![](https://docs.mulesoft.com/mule-runtime/latest/_images/error-hierarchy.png)
