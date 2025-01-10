@@ -19,9 +19,12 @@ Execution failures are represented with Mule errors that have the following comp
 For example, when an HTTP request fails with a 401 status code, a Mule error provides the following information:
 
 **Description**: HTTP GET on resource ‘http://localhost:36682/testPath’ failed: unauthorized (401)
+
 **Type**: HTTP:UNAUTHORIZED
+
 **Cause**: a ResponseValidatorTypedException instance
-**Error Message**:  { "message" : "Could not authorize the user." }
+
+**Error Message**: { "message" : "Could not authorize the user." }
 
 ## Error Types:
 
@@ -49,3 +52,78 @@ It’s important to note the UNKNOWN type, which is used when no clear reason fo
 When it comes to connectors, each connector defines its error type hierarchy considering the core runtime one, though CONNECTIVITY and RETRY_EXHAUSTED types are always present because they are common to all connectors.
 
 ## Error Handlers
+
+Mule 4 has redesigned error handling by introducing the error-handler component, 
+which _**can contain any number of internal handlers and can route an error to the first one matching it.**_ 
+Such handlers are **on-error-continue** and **on-error-propagate**, 
+which both support matching through an error type (or group of error types) or through an expression (for advanced use cases). 
+
+These are quite similar to the Mule 3 
+
+choice (choice-exception-strategy), 
+
+catch (catch-exception-strategy), and 
+
+rollback (rollback-exception-strategy) exceptions strategies However, they are much simpler and more consistent.
+
+    If an error is raised in Mule 4, an error handler is executed and the error is routed to the first matching handler. At this point, the error is available for inspection, so the handlers can execute and act accordingly, relative to the component where they are used (a Flow or Try scope):
+
+    An on-error-continue executes and uses the result of the execution as the result of its owner (as though the owner completed the execution successfully). Any transactions at this point are committed, as well.
+
+    An on-error-propagate rolls back any transactions, executes, and uses that result to re-throw the existing error, meaning its owner is considered to be “failing.”
+
+Consider the following application where an HTTP listener triggers a Flow Reference component to another flow that performs an HTTP request. If everything goes right when a message is received (1 below), the reference is triggered (2), and the request performed (3), which results in a successful response (HTTP status code 200) (4).
+
+![](https://docs.mulesoft.com/mule-runtime/latest/_images/error-handling-example-1.png)
+
+If the HTTP request fails with an HTTP:NOT_FOUND error (see 3 below) because of the error handler configuration in inner-flow, 
+the error is propagated (4), and the Flow Reference component fails (2). 
+However, because primary-flow handles the error with on-error-continue, the Logger it contains (5) executes, and a successful response (HTTP status code 200) is returned (6).
+
+![](https://docs.mulesoft.com/mule-runtime/latest/_images/error-handling-example-2.png)
+
+
+
+If the request fails with an unauthorized error instead (3), then inner-flow handles it with an on-error-continue by retrieving static content from a file (4). Then the Flow Reference component is successful as well (2), and a successful response (HTTP status code 200) is returned (5).
+
+![](https://docs.mulesoft.com/mule-runtime/latest/_images/error-handling-example-3.png)
+
+
+
+But what if another error occurred in the HTTP request? Although there are only handlers for NOT_FOUND and UNAUTHORIZED errors in the flow, errors are still propagated by default. This means that if no handler matches the error that is raised, then it is re-thrown. For example, if the request fails with a method not allowed error (3), then it is propagated, causing the Flow Reference component to fail (2), and that propagation results in a failure response (4).
+
+https://docs.mulesoft.com/mule-runtime/latest/_images/error-handling-example-4.png
+
+
+
+The scenario above can be avoided by making the last handler match ANY, instead of just HTTP:UNAUTHORIZED. Notice how, below, all the possible errors of an HTTP request are suggested:
+
+![](https://docs.mulesoft.com/mule-runtime/latest/_images/error-handling-any.png)
+
+
+
+Or should it be fields?
+
+You can also match errors using an expression. For example, since the Mule Error is available during error handling, we can use it to match all errors with the HTTP namespace:
+
+image::error-handling-expression.png["An On Error Continue general fields showing an expression to handle HTTP errors"]
+
+## Try Scope
+
+
+For the most part, Mule 3 only allows error handling at the flow level, forcing you to extract logic to a flow in order to address errors. In Mule 4, we’ve introduced a Try scope that you can use within a flow to do error handling of just inner components. The scope also supports transactions, which replaces the old Transactional scope.
+![](https://docs.mulesoft.com/mule-runtime/latest/_images/error-handling-try.png)
+
+
+
+In the previous example, On Error Propagate component is configured to propagate database connection errors, causing the try to fail and the flow’s error handler to execute. On Error Continue component is configured to handle any other error. The Try scope’s execution is successful for that case, which means that the flow’s execution continues with the next processor, an HTTP Request operation.
+
+## Error Mapping
+
+
+
+Mule 4 now also allows for mapping default errors to custom ones. The Try scope is useful, but if you have several equal components and want to distinguish the errors of each one, using a Try on them can clutter your app. Instead, you can add error mappings to each component, meaning that all or certain kind of errors streaming from the component are mapped to another error of your choosing. If, for example, you are aggregating results from 2 APIs using an HTTP request component for each, you might want to distinguish between the errors of API 1 and API 2, since by default, their errors are the same.
+
+Mapping enables you to customize error handling by routing errors to the appropriate error handler. The following example routes errors from the first Request operation to the error handler APP:API_1 and routes errors from the second Request operation to APP:API_2. To apply different handling policies if the APIs go down, the example maps HTTP:INTERNAL_SERVER_ERROR to each error handler. One mapping propagates the error if it comes from the first API. The other handles the error if it comes from the second API.
+
+![](https://docs.mulesoft.com/mule-runtime/latest/_images/error-handling-mappings.png)
